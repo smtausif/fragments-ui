@@ -1,3 +1,9 @@
+# Parcel build files
+dist/
+.parcel-cache/
+
+.env
+
 # Logs
 logs
 *.log

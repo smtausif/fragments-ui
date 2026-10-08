@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css" />
     <script type="module" src="src/app.js"></script>
   </head>
+
   <body>
     <h1>Fragments UI</h1>
 
@@ -17,6 +18,18 @@
 
     <section hidden id="user">
       <h2>Welcome <span class="username"></span>!</h2>
+
+      <h3>Create a Text Fragment</h3>
+
+      <textarea
+        id="fragment-text"
+        rows="5"
+        placeholder="Enter some text..."
+      ></textarea>
+
+      <button id="create-fragment">Create Fragment</button>
+
+      <p id="result"></p>
     </section>
   </body>
 </html>

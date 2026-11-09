@@ -1,35 +1,158 @@
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Fragments UI</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fragments UI - Assignment 2</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css"
+    />
+
+    <style>
+      body {
+        max-width: 1000px;
+        margin: 30px auto;
+        padding: 20px;
+      }
+
+      section {
+        margin-bottom: 30px;
+      }
+
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      button {
+        margin: 5px 5px 5px 0;
+      }
+
+      table {
+        width: 100%;
+      }
+
+      td, th {
+        padding: 10px;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+
+      pre {
+        padding: 15px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .fragment-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      #result,
+      #fragment-output,
+      #location-header {
+        overflow-wrap: anywhere;
+      }
+    </style>
+
     <script type="module" src="src/app.js"></script>
   </head>
 
   <body>
-    <h1>Fragments UI</h1>
+    <header>
+      <h1>Fragments UI</h1>
+      <p>CCP555 - Cloud Computing for Programmers | Assignment 2</p>
+    </header>
 
     <section>
       <nav>
-        <button id="login">Login</button>
+        <button id="login">Login with AWS Cognito</button>
       </nav>
     </section>
 
     <section hidden id="user">
       <h2>Welcome <span class="username"></span>!</h2>
 
-      <h3>Create a Text Fragment</h3>
+      <hr />
+
+      <h3>Create a Fragment</h3>
+
+      <label for="fragment-type">Content Type</label>
+
+      <select id="fragment-type">
+        <option value="text/plain">Plain Text</option>
+        <option value="text/markdown">Markdown</option>
+        <option value="application/json">JSON</option>
+        <option value="text/html">HTML</option>
+        <option value="text/csv">CSV</option>
+      </select>
+
+      <label for="fragment-text">Fragment Content</label>
 
       <textarea
         id="fragment-text"
-        rows="5"
-        placeholder="Enter some text..."
+        rows="7"
+        placeholder="Enter your fragment content..."
       ></textarea>
 
       <button id="create-fragment">Create Fragment</button>
 
-      <p id="result"></p>
+      <p id="result" role="status"></p>
+
+      <h4>Location Response Header</h4>
+      <pre id="location-header">No fragment created yet.</pre>
+
+      <hr />
+
+      <h3>My Fragments</h3>
+
+      <button id="refresh-fragments">Refresh Fragments</button>
+
+      <div style="overflow-x: auto;">
+        <table id="fragments-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Type</th>
+              <th>Size</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="fragments-list">
+            <tr>
+              <td colspan="5">Loading fragments...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr />
+
+      <h3>Fragment Viewer</h3>
+
+      <p>
+        Select a fragment above to view its original content
+        or convert Markdown to HTML.
+      </p>
+
+      <div class="fragment-actions">
+        <button id="view-original">View Original</button>
+        <button id="view-html">View as HTML</button>
+        <button id="view-metadata">View Metadata</button>
+      </div>
+
+      <p id="selected-fragment">No fragment selected.</p>
+
+      <h4>Response Content</h4>
+      <pre id="fragment-output">No content loaded.</pre>
     </section>
   </body>
 </html>

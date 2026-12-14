@@ -1,88 +1,63 @@
+import { apiUrl } from './config.js';
+import { isImage } from './fragments.js';
 
-// src/api.js
+async function request(user, path, options = {}) {
+  let response;
+  try {
+    response = await fetch(new URL(path, apiUrl), {
+      ...options,
+      headers: { ...user.authorizationHeaders(), ...options.headers },
+    });
+  } catch {
+    throw new Error('Unable to reach the API. Check the API URL and connection.');
+  }
+  if (!response.ok) {
+    let detail;
+    try { detail = (await response.json()).error?.message; } catch { /* Use the HTTP status. */ }
+    const error = new Error(
+      response.status === 401
+        ? 'Your session is missing or expired. Log in again.'
+        : `Request failed (${response.status})${detail ? `: ${detail}` : '.'}`
+    );
+    error.status = response.status;
+    throw error;
+  }
+  return response;
+}
 
-const apiUrl = process.env.API_URL || 'http://localhost:8080';
+const fragmentPath = (id) => `/v1/fragments/${encodeURIComponent(id)}`;
 
-// Get all fragments with expanded metadata.
 export async function getUserFragments(user) {
-  const url = new URL('/v1/fragments?expand=1', apiUrl);
-
-  const res = await fetch(url, {
-    headers: user.authorizationHeaders(),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Unable to get fragments: ${res.status}`);
-  }
-
-  const data = await res.json();
-
-  console.log('Retrieved fragments:', data);
-
-  return data;
+  return (await request(user, '/v1/fragments?expand=1')).json();
 }
 
-// Create text, Markdown, or JSON fragments.
 export async function createFragment(user, content, type = 'text/plain') {
-  const url = new URL('/v1/fragments', apiUrl);
-
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: user.authorizationHeaders(type),
-    body: content,
+  const response = await request(user, '/v1/fragments', {
+    method: 'POST', headers: user.authorizationHeaders(type), body: content,
   });
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(`Unable to create fragment: ${res.status}`);
-  }
-
-  const location = res.headers.get('Location');
-
-  console.log('Fragment created:', { location, data });
-
-  return {
-    location,
-    data,
-  };
+  return { location: response.headers.get('Location'), data: await response.json() };
 }
 
-// Retrieve original fragment content or converted HTML.
 export async function getFragment(user, id, accept = '*/*') {
-  const url = new URL(`/v1/fragments/${encodeURIComponent(id)}`, apiUrl);
-
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${user.idToken}`,
-      Accept: accept,
-    },
-  });
-
-  if (!res.ok) {
-    throw new Error(`Unable to retrieve fragment: ${res.status}`);
-  }
-
+  const response = await request(user, fragmentPath(id), { headers: { Accept: accept } });
+  const contentType = response.headers.get('Content-Type') || 'application/octet-stream';
   return {
-    content: await res.text(),
-    contentType: res.headers.get('Content-Type'),
+    content: isImage(contentType) ? await response.blob() : await response.text(),
+    contentType,
   };
 }
 
-// Get metadata for one fragment.
 export async function getFragmentMetadata(user, id) {
-  const url = new URL(
-    `/v1/fragments/${encodeURIComponent(id)}/metadata`,
-    apiUrl
-  );
+  return (await request(user, `${fragmentPath(id)}/metadata`)).json();
+}
 
-  const res = await fetch(url, {
-    headers: user.authorizationHeaders(),
-  });
+export async function updateFragment(user, id, content, type) {
+  return (await request(user, fragmentPath(id), {
+    method: 'PUT', headers: user.authorizationHeaders(type), body: content,
+  })).json();
+}
 
-  if (!res.ok) {
-    throw new Error(`Unable to retrieve metadata: ${res.status}`);
-  }
-
-  return res.json();
+export async function deleteFragment(user, id) {
+  await request(user, fragmentPath(id), { method: 'DELETE' });
+  // The backend returns 204 with no response body.
 }

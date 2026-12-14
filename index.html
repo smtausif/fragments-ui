@@ -1,158 +1,108 @@
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fragments UI - Assignment 2</title>
-
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css"
-    />
-
+    <title>Fragments UI - Assignment 3</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css" />
     <style>
-      body {
-        max-width: 1000px;
-        margin: 30px auto;
-        padding: 20px;
-      }
-
-      section {
-        margin-bottom: 30px;
-      }
-
-      textarea {
-        width: 100%;
-        box-sizing: border-box;
-      }
-
-      button {
-        margin: 5px 5px 5px 0;
-      }
-
-      table {
-        width: 100%;
-      }
-
-      td, th {
-        padding: 10px;
-        text-align: left;
-        overflow-wrap: anywhere;
-      }
-
-      pre {
-        padding: 15px;
-        overflow-x: auto;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-      }
-
-      .fragment-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      #result,
-      #fragment-output,
-      #location-header {
-        overflow-wrap: anywhere;
-      }
+      body { max-width: 1100px; margin: 30px auto; padding: 20px; }
+      section { margin-bottom: 30px; }
+      textarea { width: 100%; box-sizing: border-box; }
+      button { margin: 5px 5px 5px 0; }
+      table { width: 100%; }
+      td, th { padding: 10px; text-align: left; overflow-wrap: anywhere; }
+      pre { padding: 15px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+      fieldset { border: 0; padding: 0; margin: 0; }
+      .fragment-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      #result, #location-header, #api-url { overflow-wrap: anywhere; }
+      #result[data-error="true"] { color: #b32424; }
+      #fragment-image { max-width: 100%; height: auto; }
+      #html-preview { width: 100%; min-height: 200px; background: white; }
+      [hidden] { display: none !important; }
     </style>
-
     <script type="module" src="src/app.js"></script>
   </head>
-
   <body>
     <header>
       <h1>Fragments UI</h1>
-      <p>CCP555 - Cloud Computing for Programmers | Assignment 2</p>
+      <p>CCP555 - Cloud Computing for Programmers | Assignment 3</p>
+      <p>API: <span id="api-url"></span></p>
     </header>
-
-    <section>
+    <section aria-label="Authentication">
       <nav>
-        <button id="login">Login with AWS Cognito</button>
+        <button id="login" type="button">Login with AWS Cognito</button>
+        <button id="logout" type="button" hidden>Logout</button>
       </nav>
+      <p id="result" role="status" aria-live="polite"></p>
     </section>
-
     <section hidden id="user">
       <h2>Welcome <span class="username"></span>!</h2>
-
       <hr />
-
       <h3>Create a Fragment</h3>
-
-      <label for="fragment-type">Content Type</label>
-
-      <select id="fragment-type">
-        <option value="text/plain">Plain Text</option>
-        <option value="text/markdown">Markdown</option>
-        <option value="application/json">JSON</option>
-        <option value="text/html">HTML</option>
-        <option value="text/csv">CSV</option>
-      </select>
-
-      <label for="fragment-text">Fragment Content</label>
-
-      <textarea
-        id="fragment-text"
-        rows="7"
-        placeholder="Enter your fragment content..."
-      ></textarea>
-
-      <button id="create-fragment">Create Fragment</button>
-
-      <p id="result" role="status"></p>
-
+      <form id="create-form">
+        <fieldset id="create-fields">
+          <label for="fragment-type">Content Type</label>
+          <select id="fragment-type"></select>
+          <div id="create-text-input">
+            <label for="fragment-text">Fragment Content</label>
+            <textarea id="fragment-text" rows="7" placeholder="Enter your fragment content..."></textarea>
+          </div>
+          <div id="create-file-input" hidden>
+            <label for="fragment-file">Image File</label>
+            <input id="fragment-file" type="file" accept="image/png" />
+          </div>
+          <button id="create-fragment" type="submit">Create Fragment</button>
+        </fieldset>
+      </form>
       <h4>Location Response Header</h4>
       <pre id="location-header">No fragment created yet.</pre>
-
       <hr />
-
       <h3>My Fragments</h3>
-
-      <button id="refresh-fragments">Refresh Fragments</button>
-
+      <button id="refresh-fragments" type="button">Refresh Fragments</button>
       <div style="overflow-x: auto;">
         <table id="fragments-table">
           <thead>
-            <tr>
-              <th>ID</th>
-              <th>Type</th>
-              <th>Size</th>
-              <th>Created</th>
-              <th>Actions</th>
-            </tr>
+            <tr><th>ID</th><th>Type</th><th>Size (bytes)</th><th>Created</th><th>Updated</th><th>Owner ID</th><th>Actions</th></tr>
           </thead>
-
-          <tbody id="fragments-list">
-            <tr>
-              <td colspan="5">Loading fragments...</td>
-            </tr>
-          </tbody>
+          <tbody id="fragments-list"><tr><td colspan="7">Loading fragments...</td></tr></tbody>
         </table>
       </div>
-
       <hr />
-
       <h3>Fragment Viewer</h3>
-
-      <p>
-        Select a fragment above to view its original content
-        or convert Markdown to HTML.
-      </p>
-
-      <div class="fragment-actions">
-        <button id="view-original">View Original</button>
-        <button id="view-html">View as HTML</button>
-        <button id="view-metadata">View Metadata</button>
-      </div>
-
+      <p>Select a fragment to view its content and complete metadata.</p>
       <p id="selected-fragment">No fragment selected.</p>
-
-      <h4>Response Content</h4>
+      <div class="fragment-actions">
+        <button id="view-original" type="button" data-fragment-action>View Original</button>
+        <button id="view-html" type="button" data-fragment-action>View Markdown as HTML</button>
+        <button id="view-metadata" type="button" data-fragment-action>Refresh Metadata</button>
+      </div>
+      <label for="conversion-type">View or Convert To</label>
+      <select id="conversion-type"></select>
+      <button id="view-converted" type="button" data-fragment-action>View Selected Format</button>
+      <p id="response-type"></p>
       <pre id="fragment-output">No content loaded.</pre>
+      <img id="fragment-image" hidden alt="Fragment preview" />
+      <iframe id="html-preview" hidden sandbox="" referrerpolicy="no-referrer" title="Isolated HTML fragment preview"></iframe>
+      <h4>Complete Metadata</h4>
+      <pre id="metadata-output">Select a fragment to see complete metadata.</pre>
+      <hr />
+      <h3>Update Selected Fragment</h3>
+      <p>Content Type: <span id="update-type">No fragment selected</span>. Updates replace all content and preserve the original type.</p>
+      <form id="update-form">
+        <fieldset id="update-fields" disabled>
+          <div id="update-text-input">
+            <label for="update-text">Replacement Content</label>
+            <textarea id="update-text" rows="7"></textarea>
+          </div>
+          <div id="update-file-input" hidden>
+            <label for="update-file">Replacement Image (same format)</label>
+            <input id="update-file" type="file" />
+          </div>
+          <button id="update-fragment" type="submit">Update Fragment</button>
+        </fieldset>
+      </form>
+      <button id="delete-fragment" type="button" data-fragment-action>Delete Fragment</button>
     </section>
   </body>
 </html>

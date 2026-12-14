@@ -5,7 +5,8 @@
   "description": "Fragments UI testing web app",
   "scripts": {
     "start": "parcel index.html",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "build": "parcel build index.html --public-url ./"
   },
   "repository": {
     "type": "git",
@@ -18,5 +19,6 @@
   },
   "dependencies": {
     "oidc-client-ts": "^3.5.0"
-  }
+  },
+  "type": "module"
 }
